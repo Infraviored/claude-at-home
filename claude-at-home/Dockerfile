@@ -50,6 +50,7 @@ COPY rootfs /
 RUN chmod +x \
         /usr/bin/claude-usage.sh \
         /usr/bin/claude-attach \
+        /usr/bin/claude-statusline \
         /etc/cont-init.d/*.sh \
         /etc/services.d/*/run \
         /etc/services.d/*/finish

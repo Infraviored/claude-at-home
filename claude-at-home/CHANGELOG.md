@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.4
+
+- The Claude Voice dashboard now shows which model and effort each session
+  here runs, and its "newest model for all" button includes them. For this
+  the app sets Claude's status line command on start; a status line of your
+  own is kept and still shown.
+
 ## 1.5.3
 
 - Opening the web terminal right while the supervision checks can no longer

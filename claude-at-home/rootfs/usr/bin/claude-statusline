@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Claude Code's status line command, set up by cont-init.d/30-statusline.sh.
+#
+# Records the session's model and effort for the Claude Voice dashboard, which
+# reads ~/.claude/session-mode/<session id>.json: this input is the only place
+# that carries both. Then hands over to the status line you had before, if any.
+input="$(cat)"
+
+mode="$(jq -c 'select(.session_id) | {session_id, model: (.model.id // null), model_name: (.model.display_name // null), effort: (.effort.level // null), thinking: .thinking.enabled, fast: .fast_mode}' <<<"${input}" 2>/dev/null)"
+if [ -n "${mode}" ]; then
+    dir="${HOME}/.claude/session-mode"
+    file="${dir}/$(jq -r '.session_id' <<<"${mode}").json"
+    # Runs every few seconds: write only what changed, and never half a file.
+    if [ "$(cat "${file}" 2>/dev/null)" != "${mode}" ]; then
+        mkdir -p "${dir}" \
+            && printf '%s' "${mode}" > "${file}.$$.tmp" \
+            && mv -f "${file}.$$.tmp" "${file}"
+    fi
+fi
+
+# Nobody looks at a background session's status line.
+[ "${CLAUDE_CODE_SESSION_KIND:-}" = bg ] && exit 0
+
+previous="${HOME}/claude-at-home-statusline"
+if [ -s "${previous}" ]; then
+    exec bash -c "$(cat "${previous}")" <<<"${input}"
+fi
+jq -r '[.model.display_name, .effort.level] | map(select(.)) | join(" · ")' <<<"${input}" 2>/dev/null
+exit 0

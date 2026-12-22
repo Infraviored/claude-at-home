@@ -297,6 +297,13 @@ same home directory as the Claude session, so the dashboard sees its
 history and talks to it through the Claude daemon — and can start and stop
 further background sessions there.
 
+The dashboard also shows each session's model and effort. Claude Code only
+hands those to its status line command, so on start the app sets that
+command to `/usr/bin/claude-statusline`, which notes them in
+`/data/.claude/session-mode`. A status line of your own is remembered in
+`/data/claude-at-home-statusline` and still shown; to change it later, edit
+the command in that file.
+
 The bundled skills live in the image at `/opt/ha-skills`, and a startup
 task links them into the persistent volume. Linking rather than copying is
 what keeps them current across updates while leaving your own skills
