@@ -97,21 +97,23 @@ do_refresh() {
   [ -n "$rt" ] || return 1
   new=$(curl -sS --fail-with-body -m 30 "$TOKEN_URL" \
         -H 'Content-Type: application/json' \
-        -d "$(jq -nc --arg t "$rt" --arg c "$CLIENT_ID" \
-              '{grant_type:"refresh_token",refresh_token:$t,client_id:$c}')") || {
+        -d @<(rt="$rt" jq -nc --arg c "$CLIENT_ID" \
+              '{grant_type:"refresh_token",refresh_token:env.rt,client_id:$c}')) || {
     printf 'refresh request failed: %s\n' "$(head -c 300 <<<"$new")" >&2; return 1; }
   at_new=$(jq -r '.access_token  // empty' <<<"$new")
   rt_new=$(jq -r '.refresh_token // empty' <<<"$new")
   [ -n "$at_new" ] && [ -n "$rt_new" ] || {
-    printf 'refresh returned no token pair: %s\n' "$(head -c 300 <<<"$new")" >&2; return 1; }
+    # Not the body: half a token pair would end up in the log.
+    printf 'refresh returned no token pair\n' >&2; return 1; }
   exp_new=$(( $(now_ms) + $(jq -r '.expires_in // 28800' <<<"$new") * 1000 ))
 
   # Merge into the existing file -- mcpOAuth and anything else must survive.
   tmp="$CREDS.tmp.$$"
-  jq --arg at "$at_new" --arg rt "$rt_new" --argjson ex "$exp_new" \
-     '.claudeAiOauth.accessToken=$at
-      | .claudeAiOauth.refreshToken=$rt
-      | .claudeAiOauth.expiresAt=$ex' "$CREDS" > "$tmp" || { rm -f "$tmp"; return 1; }
+  # Tokens go to jq through its environment, not its command line.
+  (umask 077; at="$at_new" rt="$rt_new" jq --argjson ex "$exp_new" \
+     '.claudeAiOauth.accessToken=env.at
+      | .claudeAiOauth.refreshToken=env.rt
+      | .claudeAiOauth.expiresAt=$ex' "$CREDS" > "$tmp") || { rm -f "$tmp"; return 1; }
   jq -e '.claudeAiOauth.accessToken' "$tmp" >/dev/null || { rm -f "$tmp"; return 1; }
   chmod 600 "$tmp"
   sync "$tmp" 2>/dev/null || true
@@ -171,7 +173,7 @@ fi
 
 if [ -z "$resp" ]; then
   body=$(curl -sS -m 20 -w '\n%{http_code}' "$ENDPOINT" \
-    -H "Authorization: Bearer $tok" \
+    -H @<(printf 'Authorization: Bearer %s\n' "$tok") \
     -H "anthropic-beta: oauth-2025-04-20" \
     -H "Accept: application/json" 2>&1)
   code=${body##*$'\n'}; body=${body%$'\n'*}

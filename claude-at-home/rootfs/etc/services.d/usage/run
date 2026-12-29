@@ -48,7 +48,7 @@ push() {
         return 0
     fi
     code="$(curl -sS -m 10 -o /dev/null -w '%{http_code}' -X POST \
-        -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
+        -H @<(printf 'Authorization: Bearer %s\n' "${SUPERVISOR_TOKEN}") \
         -H "Content-Type: application/json" \
         -d "$(jq -nc --arg s "${state}" --argjson a "${attrs}" \
               '{state: $s, attributes: $a}')" \

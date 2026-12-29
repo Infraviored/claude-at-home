@@ -54,7 +54,7 @@ esac
 
 # Fetch into a temp file and swap: a failed download keeps the last good copy,
 # so a dashboard that is briefly down does not take this connection with it.
-if curl -fsS -m 60 -H "Authorization: Bearer ${TOKEN}" \
+if curl -fsS -m 60 -H @<(printf 'Authorization: Bearer %s\n' "${TOKEN}") \
         "${SERVER}/api/agent/bundle?name=${NAME}" -o "${BUNDLE}.tmp"; then
     mv -f "${BUNDLE}.tmp" "${BUNDLE}"
 else
@@ -86,7 +86,7 @@ fetch_kit() {
     fi
 
     http_code="$(curl -sS -m 60 -D "${headers_tmp}" \
-        -H "Authorization: Bearer ${TOKEN}" \
+        -H @<(printf 'Authorization: Bearer %s\n' "${TOKEN}") \
         ${etag_arg[@]+"${etag_arg[@]}"} \
         "${SERVER}/api/agent/kit?name=${NAME}" -o "${kit_tmp}" -w "%{http_code}" 2>"${err_tmp}")" || http_code="000"
 
