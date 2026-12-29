@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.5
+
+- After Claude updated itself, the app tried to start a second Claude daemon
+  every second or two and flooded the log. It now waits for the running one.
+- After a Home Assistant restart the usage sensors come back on the next poll
+  (at most five minutes) instead of after up to an hour. A changed reset time
+  is written at once too.
+- A sign-in link that appears after the app started signed in is now posted as
+  a notification.
+- Tokens no longer appear in process command lines or in the log.
+- When continuing a conversation fails and a fresh one starts, the old
+  session's pin is removed.
+
 ## 1.5.4
 
 - The Claude Voice dashboard now shows which model and effort each session
