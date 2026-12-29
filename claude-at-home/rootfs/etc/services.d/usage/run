@@ -39,12 +39,12 @@ round_to_minute() {
 
 # Pushing an unchanged value still writes a row in the recorder, which turns
 # a sensor that legitimately holds still into history noise. Only write when
-# the value actually moved - or when the hourly re-push is due.
+# the value or its attributes moved - or when the hourly re-push is due.
 declare -A last_pushed=()
 
 push() {
     local entity="$1" state="$2" attrs="$3" code
-    if [ "${force_push}" = false ] && [ "${last_pushed[$entity]-}" = "${state}" ]; then
+    if [ "${force_push}" = false ] && [ "${last_pushed[$entity]-}" = "${state} ${attrs}" ]; then
         return 0
     fi
     code="$(curl -sS -m 10 -o /dev/null -w '%{http_code}' -X POST \
@@ -54,7 +54,7 @@ push() {
               '{state: $s, attributes: $a}')" \
         "${API}/${entity}")" || code="000"
     case "${code}" in
-        200|201) last_pushed["${entity}"]="${state}"; return 0 ;;
+        200|201) last_pushed["${entity}"]="${state} ${attrs}"; return 0 ;;
         *) bashio::log.warning "Pushing ${entity} failed (HTTP ${code})."; return 1 ;;
     esac
 }
