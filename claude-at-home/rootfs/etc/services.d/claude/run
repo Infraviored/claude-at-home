@@ -24,6 +24,24 @@ fi
 rm -f /data/tmux.sock
 
 mkdir -p /data/.claude
+
+# After updating itself the daemon hands over to a successor of its own,
+# outside s6. Starting another one then fails at once ("already running"),
+# every second, until the app restarts. So: wait while that one lives.
+daemon_elsewhere() {
+    local pid
+    pid="$(jq -r '.pid // empty' /data/.claude/daemon.lock 2>/dev/null)" || return 1
+    [ -n "${pid}" ] || return 1
+    tr '\0' ' ' 2>/dev/null <"/proc/${pid}/cmdline" | grep -q 'daemon run'
+}
+if daemon_elsewhere; then
+    bashio::log.info "A Claude daemon is already running (it updated itself) - waiting for it to end."
+    while daemon_elsewhere; do
+        sleep 10 &
+        wait $!
+    done
+fi
+
 bashio::log.info "Starting the Claude daemon..."
 exec claude daemon run \
     --json-path /data/.claude/daemon.json \
