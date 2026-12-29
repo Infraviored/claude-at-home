@@ -152,7 +152,7 @@ start_main() {
         bashio::log.warning "Could not start the session: $(printf '%s' "${out}" | tail -3)"
         if [ -n "${resume}" ]; then
             bashio::log.warning "Resuming conversation ${resume:0:8} failed — falling back to a fresh session."
-            start_main ""
+            start_main "" "${previous}"
             return $?
         fi
         return 1
