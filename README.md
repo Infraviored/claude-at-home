@@ -91,7 +91,7 @@ Keep backups. You would for anything that edits your config.
 
 ## Configuration
 
-Five options, all optional:
+All options are optional:
 
 | Option | Default | |
 |---|---|---|
@@ -100,6 +100,7 @@ Five options, all optional:
 | `session_name` | `claude-at-home` | Name of the Claude session and the Remote Control target |
 | `login_notification` | `true` | Post Claude's sign-in link as a notification, so it is tappable on a phone |
 | `usage_sensors` | `false` | Publish Claude plan usage as `sensor.claude_5h_usage` / `sensor.claude_7d_usage` |
+| `claude_voice` | off | Group: show the session in a [Claude Voice](https://github.com/Infraviored/claude-code-voice) dashboard |
 
 [Details →](claude-at-home/DOCS.md#configuration)
 

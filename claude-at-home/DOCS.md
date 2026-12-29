@@ -45,10 +45,9 @@ claude_voice:
   name: homeassistant
 ```
 
-Changing `permission_mode`, `remote_control` or `session_name` takes effect
-automatically without restarting the app: the main session is restarted with
-the new settings while preserving its conversation. Other options take effect
-when the app restarts.
+Options take effect when the app restarts. After a change of
+`permission_mode`, `remote_control` or `session_name` the main session then
+starts with the new settings and keeps its conversation.
 
 ### Option: `session_name`
 
